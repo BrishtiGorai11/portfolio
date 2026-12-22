@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a090c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <!--
   YOUR OWN MEDIA (optional)
     media/avatar.vrm    the anime character in the hero. Swap in your own VRM avatar (for example one
@@ -40,6 +40,8 @@
   .wrap { max-width: var(--max); margin: 0 auto; padding-inline: var(--pad); }
   .skip { position: absolute; left: 12px; top: -60px; background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 8px; z-index: 60; }
   .skip:focus { top: 12px; }
+  .progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 40; pointer-events: none; background: var(--grad); transform: scaleX(0); transform-origin: 0 50%; }
+  .hand { font-family: "Caveat", "Bradley Hand", cursive; font-weight: 600; line-height: 1.1; color: var(--pink); }
   .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
   /* film grain */
   body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .035;
@@ -55,13 +57,16 @@
   .nav li a { padding: 8px 0; transition: color .25s; }
   .nav li a:hover, .nav li a[aria-current="true"] { color: var(--text); }
   .nav li a[aria-current="true"] { box-shadow: 0 2px 0 var(--rose); }
+  .nav .skip-intro a { color: var(--pink); box-shadow: 0 1px 0 rgba(247, 182, 207, .6); }
+  .nav.stuck .skip-intro, html:not(.js) .skip-intro { display: none; }
+  @media (prefers-reduced-motion: reduce) { .nav .skip-intro { display: none; } }
   .nav.stuck { background: rgba(10, 9, 12, .74); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-color: var(--line); }
-  @media (max-width: 560px) { .nav ul { gap: 13px; font-size: 13.5px; } .nav li.opt { display: none; } .mark { font-size: 22px; } }
+  @media (max-width: 560px) { .nav ul { gap: 13px; font-size: 13.5px; } .nav li.opt { display: none; } .js .nav:not(.stuck) li:not(.skip-intro) { display: none; } .mark { font-size: 22px; } }
 
   /* ---------- hero ---------- */
   .hero { position: relative; isolation: isolate; min-height: 100svh; overflow: hidden; display: grid; grid-template-rows: 1fr auto; background: #08070a; }
   .sky { position: absolute; inset: 0; z-index: -5; background:
-      radial-gradient(circle at 72% 40%, rgba(255, 214, 231, .95) 0, rgba(247, 168, 200, .7) 8%, rgba(238, 143, 179, .32) 19%, rgba(205, 187, 255, .12) 33%, transparent 48%),
+      radial-gradient(circle at var(--sx, 72%) 40%, rgba(255, 214, 231, .95) 0, rgba(247, 168, 200, .7) 8%, rgba(238, 143, 179, .32) 19%, rgba(205, 187, 255, .12) 33%, transparent 48%),
       radial-gradient(55% 50% at 100% 100%, rgba(205, 187, 255, .22), transparent 70%),
       radial-gradient(60% 55% at 0% 100%, rgba(238, 143, 179, .2), transparent 66%),
       linear-gradient(180deg, #08070a 0%, #120d15 55%, #1b1019 100%); }
@@ -73,6 +78,17 @@
   .loading { position: absolute; right: 27%; top: 44%; width: 30px; height: 30px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .2); border-top-color: var(--pink);
              animation: turn 1s linear infinite; transition: opacity .4s; }
   .loading.done { opacity: 0; }
+  /* the scroll film: the hero stays pinned while the page scrolls through this tall track, and the scroll position drives the camera */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .hero-track { height: 380vh; }
+    .js .hero-track .hero { position: sticky; top: 0; height: 100svh; min-height: 0; }
+  }
+  .veil { position: absolute; inset: 0; z-index: 6; background: var(--bg-2); opacity: 0; pointer-events: none; }
+  .cue { position: absolute; right: var(--pad); bottom: 124px; z-index: 2; display: none; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 500; color: var(--cream); }
+  @media (prefers-reduced-motion: no-preference) { .js .cue { display: flex; } }
+  .cue i { position: relative; display: block; width: 1px; height: 38px; overflow: hidden; background: rgba(255, 214, 231, .25); }
+  .cue i::after { content: ""; position: absolute; inset: 0 0 50% 0; background: var(--pink); animation: drop 1.8s ease-in-out infinite; }
+  @keyframes drop { from { transform: translateY(-100%); } to { transform: translateY(200%); } }
   @keyframes turn { to { transform: rotate(360deg); } }
 
   .hero-main { display: grid; align-items: center; padding-top: 92px; padding-bottom: 26px; width: 100%; }
@@ -82,8 +98,13 @@
   .avail::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #8df0b6; box-shadow: 0 0 0 4px rgba(141, 240, 182, .18); animation: beat 2s ease-in-out infinite; }
   @keyframes beat { 50% { box-shadow: 0 0 0 7px rgba(141, 240, 182, .05); } }
   h1 { font-family: var(--display); font-weight: 600; line-height: 1; letter-spacing: -.02em; font-size: clamp(46px, 7.4vw, 104px); margin: 20px 0 0; }
-  h1 span { display: block; }
-  h1 .last { font-style: italic; font-weight: 600; padding-right: .08em; padding-bottom: .06em; }
+  h1 > span { display: block; perspective: 600px; }
+  h1 .last { font-style: italic; font-weight: 600; }
+  /* each letter stands up on its own; the gradient is spread across the letters of the last name */
+  h1 .ch { display: inline-block; transform-origin: 50% 100%; animation: stand 1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--d, 0) * 1ms + var(--i) * 60ms); }
+  h1 .last .ch { padding: 0 .09em .08em; margin: 0 -.09em; background: var(--grad); background-size: 500% 100%; background-position: calc(var(--i) * 25%) 0;
+                 -webkit-background-clip: text; background-clip: text; color: transparent; }
+  @keyframes stand { from { opacity: 0; transform: translateY(.3em) rotateX(-85deg); } to { opacity: 1; transform: none; } }
   .role { margin-top: 16px; font-size: clamp(16px, 1.5vw, 19px); font-weight: 600; color: var(--pink); }
   .role i { font-style: normal; color: var(--dim); padding-inline: 8px; }
   .tagline { margin-top: 14px; max-width: 46ch; font-size: clamp(16px, 1.35vw, 18px); color: #d9cfd6; }
@@ -119,6 +140,9 @@
       linear-gradient(180deg, #08070a 0%, #120d15 55%, #1b1019 100%); }
     .grade { background: linear-gradient(180deg, rgba(8, 7, 10, .55) 0%, transparent 12%, transparent 40%, rgba(8, 7, 10, .95) 56%); }
     .hero-main { align-items: end; padding-top: 47svh; }
+    .cue { right: 16px; top: 76px; bottom: auto; }
+    .js .hero-track .hero-foot { display: none; }                               /* the pinned hero is exactly one screen tall; these four facts are repeated in About */
+    .js .hero-track .hero-main { padding-top: min(47svh, calc(100svh - 440px)); padding-bottom: 22px; }
     .hero-text { max-width: none; }
     .loading { right: calc(50% - 15px); top: 24%; }
     .code { display: none; }
@@ -129,7 +153,8 @@
   }
 
   /* ---------- marquee ---------- */
-  .marquee { overflow: hidden; border-block: 1px solid var(--line); background: var(--bg-2); padding: 16px 0; }
+  .marquee { overflow: hidden; border-block: 1px solid var(--line); background: var(--bg-2); padding: 16px 0;
+             -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
   .marquee ul { display: flex; gap: 44px; width: max-content; animation: slide 46s linear infinite; font-weight: 500; font-size: 17px; color: var(--mute); }
   .marquee li { display: flex; align-items: center; gap: 44px; white-space: nowrap; }
   .marquee li span { display: inline-flex; align-items: center; gap: 11px; color: #e6dbe2; }
@@ -170,7 +195,7 @@
   .do .glow { width: 520px; height: 520px; right: -200px; top: 16%; background: rgba(205, 187, 255, .13); }
   .do-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: clamp(32px, 4.4vw, 52px); }
   .do-grid > li { padding: 26px 26px 24px; transition: transform .5s cubic-bezier(.2, .8, .2, 1), border-color .4s, opacity .9s; }
-  .do-grid > li:hover { transform: translateY(-5px); border-color: rgba(247, 182, 207, .5); }
+  .do-grid > li:hover { border-color: rgba(247, 182, 207, .5); }
   .ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: rgba(247, 182, 207, .12); border: 1px solid var(--line); color: var(--pink); }
   .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .do-grid h3 { margin: 18px 0 8px; font-weight: 700; font-size: 21px; letter-spacing: -.01em; }
@@ -181,22 +206,51 @@
   @media (max-width: 760px) { .do-grid { grid-template-columns: 1fr; } }
 
   /* skills */
-  .skills-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: clamp(30px, 4vw, 48px); }
+  .skills { overflow: clip; }
+  .skills-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3.4vw, 48px); align-items: center; margin-top: clamp(30px, 4vw, 48px); }
+  .skills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .skills-grid > div { padding: 22px 22px 24px; }
   .skills-grid h3 { font-weight: 700; font-size: 17px; margin-bottom: 14px; color: var(--pink); }
-  @media (max-width: 900px) { .skills-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .skills-grid { grid-template-columns: 1fr; } }
+  /* the skill globe: every tool on a sphere that turns, follows the pointer and can be dragged */
+  .orb-box { display: none; }
+  .js .orb-box { display: block; }
+  .orb { position: relative; width: 100%; max-width: 470px; aspect-ratio: 1; margin-inline: auto; touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+  .orb:active { cursor: grabbing; }
+  .orb::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 1px solid rgba(255, 214, 231, .1);
+                 background: radial-gradient(circle at 34% 28%, rgba(247, 168, 200, .3), rgba(205, 187, 255, .09) 52%, transparent 72%); box-shadow: inset -30px -40px 80px rgba(8, 7, 10, .7), 0 0 90px -20px rgba(238, 143, 179, .35); }
+  .orb li { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 600; font-size: 13px; line-height: 1.2; white-space: nowrap; color: var(--text); will-change: transform, opacity; pointer-events: none; }
+  .orb img { width: 36px; height: 36px; }
+  .orb li.chip { padding: 5px 13px; border-radius: 999px; border: 1px solid rgba(255, 214, 231, .28); background: #1d1722; color: var(--pink); }
+  .orb-hint { margin-top: 2px; text-align: center; font-size: 25px; rotate: -3deg; }
+  @media (max-width: 900px) { .skills-top { grid-template-columns: 1fr; } .orb { max-width: 360px; } }
+  @media (max-width: 560px) { .skills-grid { grid-template-columns: 1fr; } .orb img { width: 30px; height: 30px; } .orb li { font-size: 12px; } }
 
   /* projects */
   .projects { background: var(--bg-2); }
   .projects .lede { margin-top: 18px; color: var(--mute); }
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 26px); margin-top: clamp(32px, 4.4vw, 56px); }
   .proj { display: flex; flex-direction: column; padding: 12px 12px 22px; transition: transform .5s cubic-bezier(.2, .8, .2, 1), border-color .4s, box-shadow .5s, opacity .9s; }
-  .proj:hover { transform: translateY(-6px); border-color: rgba(247, 182, 207, .5); box-shadow: 0 30px 70px -34px rgba(238, 143, 179, .55); }
+  .proj:hover { border-color: rgba(247, 182, 207, .5); box-shadow: 0 30px 70px -34px rgba(238, 143, 179, .55); }
   .cover { border-radius: 13px; overflow: hidden; aspect-ratio: 2 / 1; }
   .cover svg { width: 100%; height: 100%; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
   .proj:hover .cover svg { transform: scale(1.05); }
   .cover text { font-family: var(--display); font-weight: 600; font-style: italic; }
+  /* the drawn covers move a little: rings turn, tiles light up, the scanner reads the tender */
+  .cover .spin { transform-box: fill-box; transform-origin: center; animation: turn 30s linear infinite; }
+  .cover .spin.rev { animation-duration: 44s; animation-direction: reverse; }
+  .cover .blink > * { animation: blink 4.2s ease-in-out infinite; }
+  .cover .blink > :nth-child(2n) { animation-delay: -1.4s; }
+  .cover .blink > :nth-child(3n) { animation-delay: -2.8s; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .cover .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 3.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.07); } }
+  .cover .scan { animation: scan 4.6s ease-in-out infinite; }
+  @keyframes scan { 0%, 100% { transform: translateY(-36px); } 50% { transform: translateY(36px); } }
+  .cover .drift { animation: drift 10s ease-in-out infinite; }
+  @keyframes drift { 50% { transform: translateX(-16px); } }
+  .cover .flame > * { transform-box: fill-box; transform-origin: 50% 100%; animation: flame 1.3s ease-in-out infinite; }
+  .cover .flame > :nth-child(2) { animation-delay: -.4s; } .cover .flame > :nth-child(3) { animation-delay: -.8s; }
+  @keyframes flame { 50% { transform: scale(.8, 1.2); } }
   .proj .kind { margin: 18px 10px 0; font-weight: 600; font-size: 13.5px; color: var(--rose); }
   .proj h3 { margin: 4px 10px 0; font-weight: 700; font-size: clamp(20px, 1.9vw, 24px); letter-spacing: -.01em; line-height: 1.2; }
   .proj > p { margin: 8px 10px 12px; color: var(--mute); }
@@ -214,7 +268,21 @@
   .repo { margin: 16px 10px 0; align-self: flex-start; font-weight: 600; font-size: 14.5px; color: var(--pink); text-decoration: none; border-bottom: 1px solid rgba(247, 182, 207, .45); padding-bottom: 2px; }
   .repo:hover { color: var(--cream); border-color: var(--cream); }
   .mine .proj .tags { margin-top: auto; }
-  .next { background: var(--bg-2); }
+  .about-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 26px; }
+  .about-cta .hand { font-size: 26px; rotate: -4deg; }
+  /* history: one line down the side, a dot for each step */
+  .history { background: var(--bg-2); }
+  .hist-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 6vw, 88px); margin-top: clamp(30px, 4vw, 52px); }
+  .hist-grid h3 { font-family: var(--display); font-style: italic; font-weight: 500; font-size: clamp(24px, 2.4vw, 32px); margin-bottom: 22px; }
+  .tl { list-style: none; margin: 0; padding: 0 0 0 5px; }
+  .tl > li { position: relative; padding: 0 0 30px 28px; border-left: 1px solid rgba(255, 214, 231, .26); }
+  .tl > li:last-child { padding-bottom: 0; }
+  .tl > li::before { content: ""; position: absolute; left: -5px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 5px rgba(238, 143, 179, .16); }
+  .tl .when { font-weight: 600; font-size: 14px; color: var(--rose); }
+  .tl h4 { margin-top: 2px; font-weight: 700; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.25; letter-spacing: -.01em; }
+  .tl .where { color: #dcd2d9; }
+  .tl .pts { margin-top: 10px; display: grid; gap: 5px; font-size: 15px; color: var(--mute); }
+  @media (max-width: 760px) { .hist-grid { grid-template-columns: 1fr; } }
   .note { margin-top: clamp(28px, 4vw, 44px); padding: 20px 24px; color: var(--mute); font-size: 15px; }
   .note p + p { margin-top: 8px; }
   @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
@@ -230,7 +298,7 @@
 
   /* contact */
   .contact { background: radial-gradient(70% 90% at 50% 125%, rgba(238, 143, 179, .32), transparent 70%), var(--bg-2); padding-bottom: 32px; overflow: hidden; }
-  .contact h2 { max-width: 14ch; }
+  .contact h2 { max-width: 20ch; }
   .contact .lede { margin-top: 18px; color: var(--mute); }
   .mail { display: inline-block; margin-top: clamp(24px, 4vw, 40px); font-weight: 700; letter-spacing: -.01em; line-height: 1.2;
           font-size: clamp(19px, 3.6vw, 42px); text-decoration: none; overflow-wrap: anywhere; border-bottom: 2px solid rgba(238, 143, 179, .5); transition: border-color .3s, filter .3s, opacity .9s, transform .9s; }
@@ -243,24 +311,39 @@
   @keyframes rise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
   .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s cubic-bezier(.2, .8, .2, 1), transform .9s cubic-bezier(.2, .8, .2, 1); }
   .js .reveal.in { opacity: 1; transform: none; }
-  .js .proj.reveal.in:hover { transform: translateY(-6px); }
-  .js .do-grid > li.reveal.in:hover { transform: translateY(-5px); }
+  /* headings rise out from behind a mask */
+  .js h2.reveal { clip-path: inset(0 0 100% 0); transform: translateY(.5em); transition: opacity .6s ease, transform 1.1s cubic-bezier(.2, .8, .2, 1), clip-path 1.1s cubic-bezier(.2, .8, .2, 1); }
+  .js h2.reveal.in { clip-path: inset(-20% -6% -25% -6%); transform: none; }
+  /* cards tilt towards the pointer in 3D, with a soft light that follows it */
+  .tilt { position: relative; --rx: 0deg; --ry: 0deg; --lift: 0px; transform-style: preserve-3d; }
+  .tilt, .js .tilt.reveal.in { transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift)); }
+  .js .tilt.reveal:not(.in) { transform: translateY(26px); }
+  .tilt:hover { --lift: -6px; }
+  .tilt.live { transition: transform .14s linear, border-color .4s, box-shadow .5s; }
+  .tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+                 background: radial-gradient(440px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 214, 231, .14), transparent 62%); }
+  .tilt:hover::after { opacity: 1; }
+  .tilt .cover, .tilt h3 { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .tilt.live .cover { transform: translateZ(34px); }
+  .tilt.live h3 { transform: translateZ(20px); }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .js .reveal { opacity: 1; transform: none; }
+    .js .reveal, .js h2.reveal { opacity: 1; transform: none; clip-path: none; }
   }
 </style>
 </head>
 <body>
 <script>document.documentElement.classList.add('js');</script>
 <a class="skip" href="#about">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
   <div class="wrap">
     <a class="mark" href="#top" aria-label="Brishti Gorai, back to top">Brishti<b>.</b></a>
     <nav aria-label="Sections">
       <ul>
+        <li class="skip-intro"><a href="#about">Skip intro</a></li>
         <li class="opt"><a href="#about">About</a></li>
         <li><a href="#do">What I do</a></li>
         <li><a href="#projects">Projects</a></li>
@@ -272,9 +355,10 @@
 
 <main id="top">
   <!-- ============================ HERO ============================ -->
+  <div class="hero-track" id="hero-track">
   <div class="hero" id="hero">
     <div class="sky"></div>
-    <canvas id="stage" role="img" aria-label="An anime-style 3D developer with long brown hair, a pink hoodie, headphones and glasses types on a laptop at her desk. She turns and leans towards your pointer."></canvas>
+    <canvas id="stage" role="img" aria-label="An anime-style 3D developer with long brown hair, a pink hoodie, headphones and glasses types on a laptop at her desk while the logos of her tools orbit around her. She waves hello, then turns and leans towards your pointer."></canvas>
     <div class="grade"></div>
     <div class="loading" id="loading" aria-hidden="true"></div>
     <div class="code a" data-depth="18" aria-hidden="true"><em># models/developer.py</em>
@@ -289,10 +373,10 @@
     <div class="wrap hero-main">
       <div class="hero-text">
         <p class="avail rise">Open to new work</p>
-        <h1><span class="rise" style="--d:120">Brishti</span><span class="last grad rise" style="--d:240">Gorai</span></h1>
-        <p class="role rise" style="--d:360">Odoo developer<i>/</i>Python backend<i>/</i>Full stack</p>
-        <p class="tagline rise" style="--d:440">I build custom ERP modules, the APIs behind them and the web apps around them, then keep it all running on production Linux servers.</p>
-        <div class="cta rise" style="--d:540">
+        <h1 aria-label="Brishti Gorai"><span aria-hidden="true" style="--d:150"><span class="ch" style="--i:0">B</span><span class="ch" style="--i:1">r</span><span class="ch" style="--i:2">i</span><span class="ch" style="--i:3">s</span><span class="ch" style="--i:4">h</span><span class="ch" style="--i:5">t</span><span class="ch" style="--i:6">i</span></span><span class="last" aria-hidden="true" style="--d:420"><span class="ch" style="--i:0">G</span><span class="ch" style="--i:1">o</span><span class="ch" style="--i:2">r</span><span class="ch" style="--i:3">a</span><span class="ch" style="--i:4">i</span></span></h1>
+        <p class="role rise" style="--d:760">Odoo developer<i>/</i>Python backend<i>/</i>Full stack</p>
+        <p class="tagline rise" style="--d:860">I build custom ERP modules, the APIs behind them and the web apps around them, then keep it all running on production Linux servers.</p>
+        <div class="cta rise" style="--d:960">
           <a class="btn solid" href="#projects">See my projects</a>
           <a class="btn ghost" href="#contact">Get in touch</a>
         </div>
@@ -301,7 +385,7 @@
 
     <div class="hero-foot">
       <div class="wrap">
-        <dl class="strip rise" style="--d:680">
+        <dl class="strip rise" style="--d:1100">
           <div><dt>Experience</dt><dd>2.5+ years</dd></div>
           <div><dt>Odoo versions</dt><dd>12 to 19</dd></div>
           <div><dt>Focus</dt><dd>ERP and APIs</dd></div>
@@ -309,6 +393,10 @@
         </dl>
       </div>
     </div>
+    <p class="cue" id="cue" aria-hidden="true">Scroll to enter<i></i></p>
+    <div class="veil" id="veil"></div>
+  </div>
+
   </div>
 
   <div class="marquee" aria-hidden="true">
@@ -331,14 +419,15 @@
         </figure>
         <div class="body reveal">
           <p class="lede">I'm an Odoo and full stack developer with 2.5+ years of professional experience in ERP customization, backend development and web applications.</p>
-          <p>I develop custom Odoo modules, build REST APIs, manage databases, handle production deployments and troubleshoot Linux servers. I have worked at one company since June 2024, on its projects across several Odoo versions, from enterprise ERP customizations to SaaS applications.</p>
+          <p>I develop custom Odoo modules, build REST APIs, manage databases, handle production deployments and troubleshoot Linux servers. I have worked at one company since June 2024, on 20+ of its projects across several Odoo versions, from enterprise ERP customizations to SaaS applications. I deploy those projects myself and I take the client meetings for them.</p>
           <p>Right now I'm adding React.js, Next.js and Flutter to that, so I can take a product from the database all the way to the phone screen.</p>
+          <p class="about-cta"><a class="btn solid" href="media/Brishti-Gorai-Resume.pdf" download>Download my resume</a><span class="hand" aria-hidden="true">one page, PDF</span></p>
         </div>
       </div>
       <dl class="nums">
         <div class="card reveal"><dd class="grad">2.5+</dd><dt>years of professional work, since June 2024</dt></div>
         <div class="card reveal"><dd class="grad">5</dd><dt>Odoo versions shipped on: 12, 14, 16, 18 and 19</dt></div>
-        <div class="card reveal"><dd class="grad">5+</dd><dt>company projects contributed to</dt></div>
+        <div class="card reveal"><dd class="grad">20+</dd><dt>projects worked on at my current company</dt></div>
         <div class="card reveal"><dd class="grad">3</dd><dt>layers covered: ERP, backend and servers</dt></div>
       </dl>
     </div>
@@ -366,7 +455,7 @@
         <li class="card reveal">
           <span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
           <h3>Deployment and production support</h3>
-          <p>Odoo server deployment and configuration, database backup and restore, service management, log monitoring and troubleshooting on live servers.</p>
+          <p>I deploy the projects I work on myself: Odoo server setup and configuration, database backup and restore, service management, log monitoring and troubleshooting on live servers.</p>
           <ul class="tags"><li>Linux / Ubuntu</li><li>SSH</li><li>systemd</li><li>Docker</li><li>Git</li></ul>
         </li>
         <li class="card reveal">
@@ -376,7 +465,7 @@
           <ul class="tags"><li>JavaScript</li><li>OWL</li><li>React.js</li><li>Next.js</li><li>Flutter</li></ul>
         </li>
       </ul>
-      <p class="since card reveal"><strong>Odoo and full stack developer</strong><span>June 2024 to present, at one company</span></p>
+      <p class="since card reveal"><strong>Odoo and full stack developer</strong><span>June 2024 to present, at one company. 20+ projects built, deployed and discussed with clients directly.</span></p>
     </div>
   </section>
 
@@ -385,6 +474,11 @@
     <div class="wrap">
       <p class="label reveal">Skills</p>
       <h2 class="reveal">The tools I <em class="grad">reach for</em></h2>
+      <div class="skills-top">
+        <div class="orb-box reveal" aria-hidden="true">
+          <ul class="orb" id="orb"></ul>
+          <p class="orb-hint hand">drag me, I spin</p>
+        </div>
       <div class="skills-grid">
         <div class="card reveal"><h3>Languages</h3><ul class="tags"><li>Python</li><li>JavaScript</li><li>SQL</li><li>Dart</li></ul></div>
         <div class="card reveal"><h3>ERP and backend</h3><ul class="tags"><li>Odoo ERP</li><li>Custom modules</li><li>FastAPI</li><li>REST APIs</li></ul></div>
@@ -392,6 +486,7 @@
         <div class="card reveal"><h3>Mobile</h3><ul class="tags"><li>Flutter</li><li>Dart</li><li>Cross-platform apps</li></ul></div>
         <div class="card reveal"><h3>Database and tools</h3><ul class="tags"><li>PostgreSQL</li><li>Redis</li><li>pgvector</li><li>Git and GitHub</li><li>Docker</li></ul></div>
         <div class="card reveal"><h3>Servers and DevOps</h3><ul class="tags"><li>Linux / Ubuntu</li><li>SSH and PEM</li><li>systemd</li><li>Backup and restore</li><li>Log monitoring</li></ul></div>
+      </div>
       </div>
     </div>
   </section>
@@ -401,16 +496,16 @@
     <div class="wrap">
       <p class="label reveal">Company work</p>
       <h2 class="reveal">Projects I <em class="grad">contributed to</em></h2>
-      <p class="lede reveal">Projects I worked on as part of the team at my company. The covers are drawn, not screenshots, because the systems are private.</p>
+      <p class="lede reveal">Five of the 20+ projects I have worked on at my company. The covers are drawn, not screenshots, because the systems are private.</p>
 
       <div class="cards">
         <article class="proj card reveal">
           <div class="cover"><svg viewBox="0 0 500 250" aria-hidden="true">
             <defs><radialGradient id="c1" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#3a1a2a"/><stop offset="1" stop-color="#0d0a10"/></radialGradient></defs>
             <rect width="500" height="250" fill="url(#c1)"/>
-            <circle cx="250" cy="125" r="88" fill="none" stroke="#f7a8c8" stroke-width="12" stroke-dasharray="100 38.2" stroke-linecap="round"/>
-            <circle cx="250" cy="125" r="42" fill="#ffd6e7"/><circle cx="250" cy="125" r="16" fill="#0d0a10"/>
-            <g fill="#cdbbff"><circle cx="250" cy="37" r="9"/><circle cx="338" cy="125" r="9"/><circle cx="250" cy="213" r="9"/><circle cx="162" cy="125" r="9"/></g>
+            <circle class="spin" cx="250" cy="125" r="88" fill="none" stroke="#f7a8c8" stroke-width="12" stroke-dasharray="100 38.2" stroke-linecap="round"/>
+            <circle class="pulse" cx="250" cy="125" r="42" fill="#ffd6e7"/><circle cx="250" cy="125" r="16" fill="#0d0a10"/>
+            <g class="spin rev" fill="#cdbbff"><circle cx="250" cy="37" r="9"/><circle cx="338" cy="125" r="9"/><circle cx="250" cy="213" r="9"/><circle cx="162" cy="125" r="9"/></g>
           </svg></div>
           <p class="kind">Enterprise ERP</p>
           <h3>Amtek / AIMS</h3>
@@ -423,8 +518,8 @@
           <div class="cover"><svg viewBox="0 0 500 250" aria-hidden="true">
             <rect width="500" height="250" fill="#120e18"/>
             <g fill="none" stroke="#3b3044" stroke-width="3"><rect x="85" y="28" width="56" height="56" rx="14"/><rect x="223" y="28" width="56" height="56" rx="14"/><rect x="361" y="28" width="56" height="56" rx="14"/><rect x="154" y="97" width="56" height="56" rx="14"/><rect x="361" y="97" width="56" height="56" rx="14"/><rect x="85" y="166" width="56" height="56" rx="14"/><rect x="223" y="166" width="56" height="56" rx="14"/></g>
-            <g fill="#cdbbff"><rect x="154" y="28" width="56" height="56" rx="14"/><rect x="85" y="97" width="56" height="56" rx="14"/><rect x="292" y="97" width="56" height="56" rx="14"/><rect x="154" y="166" width="56" height="56" rx="14"/><rect x="361" y="166" width="56" height="56" rx="14"/></g>
-            <g fill="#f7a8c8"><rect x="292" y="28" width="56" height="56" rx="14"/><rect x="223" y="97" width="56" height="56" rx="14"/><rect x="292" y="166" width="56" height="56" rx="14"/></g>
+            <g class="blink" fill="#cdbbff"><rect x="154" y="28" width="56" height="56" rx="14"/><rect x="85" y="97" width="56" height="56" rx="14"/><rect x="292" y="97" width="56" height="56" rx="14"/><rect x="154" y="166" width="56" height="56" rx="14"/><rect x="361" y="166" width="56" height="56" rx="14"/></g>
+            <g class="blink" fill="#f7a8c8"><rect x="292" y="28" width="56" height="56" rx="14"/><rect x="223" y="97" width="56" height="56" rx="14"/><rect x="292" y="166" width="56" height="56" rx="14"/></g>
           </svg></div>
           <p class="kind">Odoo ERP</p>
           <h3>Falcann</h3>
@@ -437,7 +532,7 @@
           <div class="cover"><svg viewBox="0 0 500 250" aria-hidden="true">
             <defs><radialGradient id="c3" cx=".8" cy=".2" r=".6"><stop offset="0" stop-color="#ffd6e7"/><stop offset=".35" stop-color="#ee8fb3"/><stop offset="1" stop-color="#ee8fb3" stop-opacity="0"/></radialGradient></defs>
             <rect width="500" height="250" fill="#120e18"/><rect width="500" height="250" fill="url(#c3)"/>
-            <text x="30" y="212" font-size="220" fill="#fff3ea">16</text>
+            <text class="drift" x="30" y="212" font-size="220" fill="#fff3ea">16</text>
           </svg></div>
           <p class="kind">Odoo 16</p>
           <h3>Bella Oman</h3>
@@ -451,7 +546,7 @@
             <defs><linearGradient id="c4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#231a33"/><stop offset="1" stop-color="#0d0a10"/></linearGradient>
             <linearGradient id="c4t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7a8c8"/><stop offset="1" stop-color="#cdbbff"/></linearGradient></defs>
             <rect width="500" height="250" fill="url(#c4)"/>
-            <text x="250" y="212" font-size="220" fill="url(#c4t)">18</text>
+            <text class="drift" x="250" y="212" font-size="220" fill="url(#c4t)">18</text>
             <rect x="0" y="190" width="230" height="3" fill="#f7a8c8" opacity=".7"/>
           </svg></div>
           <p class="kind">Odoo 18</p>
@@ -468,9 +563,9 @@
             <g transform="rotate(4 220 125)"><rect x="148" y="30" width="140" height="182" rx="12" fill="#3b3044"/></g>
             <rect x="178" y="26" width="140" height="182" rx="12" fill="#fff3ea"/>
             <g fill="#0d0a10"><rect x="198" y="50" width="74" height="11" rx="5.5"/><rect x="198" y="74" width="100" height="7" rx="3.5" opacity=".4"/><rect x="198" y="91" width="86" height="7" rx="3.5" opacity=".4"/><rect x="198" y="152" width="100" height="7" rx="3.5" opacity=".4"/><rect x="198" y="169" width="60" height="7" rx="3.5" opacity=".4"/></g>
-            <rect x="160" y="112" width="176" height="24" rx="12" fill="#ee8fb3"/>
+            <rect class="scan" x="160" y="112" width="176" height="24" rx="12" fill="#ee8fb3"/>
             <path d="M336 124 L392 74 M336 124 L424 138 M336 124 L382 186" stroke="#cdbbff" stroke-width="3" fill="none"/>
-            <g fill="#cdbbff"><circle cx="392" cy="74" r="11"/><circle cx="424" cy="138" r="8"/><circle cx="382" cy="186" r="6"/></g>
+            <g class="blink" fill="#cdbbff"><circle cx="392" cy="74" r="11"/><circle cx="424" cy="138" r="8"/><circle cx="382" cy="186" r="6"/></g>
           </svg></div>
           <div class="txt">
           <p class="kind">AI-powered SaaS</p>
@@ -484,7 +579,7 @@
       </div>
 
       <div class="note card reveal">
-        <p>I have also worked on several other Odoo projects there, across different versions: custom modules, workflow automation, debugging, database operations and production support.</p>
+        <p>The rest of the 20+ are other Odoo projects there, across different versions: custom modules, workflow automation, debugging, database operations and production support. I handle their deployment and take the client meetings myself.</p>
         <p>These are my company's projects, not products I own. Details are kept at a high level to respect confidentiality.</p>
       </div>
     </div>
@@ -502,7 +597,7 @@
             <defs><radialGradient id="c6" cx=".5" cy="1.1" r=".8"><stop offset="0" stop-color="#4a1c33"/><stop offset="1" stop-color="#0d0a10"/></radialGradient>
             <linearGradient id="c6d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6e7"/><stop offset="1" stop-color="#e8739f"/></linearGradient></defs>
             <rect width="500" height="250" fill="url(#c6)"/>
-            <path d="M250 24 C292 90 318 122 318 154 a68 68 0 1 1 -136 0 C182 122 208 90 250 24z" fill="url(#c6d)"/>
+            <path class="pulse" d="M250 24 C292 90 318 122 318 154 a68 68 0 1 1 -136 0 C182 122 208 90 250 24z" fill="url(#c6d)"/>
             <path d="M250 124 v64 M218 156 h64" stroke="#fff3ea" stroke-width="17" stroke-linecap="round"/>
           </svg></div>
           <p class="kind">Website</p>
@@ -518,7 +613,7 @@
             <rect x="150" y="150" width="200" height="62" rx="12" fill="#f7a8c8"/><rect x="176" y="108" width="148" height="46" rx="10" fill="#ffd6e7"/>
             <path d="M150 176 q25 18 50 0 t50 0 t50 0 t50 0" fill="none" stroke="#fff3ea" stroke-width="6" stroke-linecap="round"/>
             <g fill="#cdbbff"><rect x="212" y="70" width="8" height="40" rx="4"/><rect x="246" y="62" width="8" height="48" rx="4"/><rect x="280" y="70" width="8" height="40" rx="4"/></g>
-            <g fill="#fff3ea"><circle cx="216" cy="58" r="7"/><circle cx="250" cy="50" r="7"/><circle cx="284" cy="58" r="7"/></g>
+            <g class="flame" fill="#fff3ea"><circle cx="216" cy="58" r="7"/><circle cx="250" cy="50" r="7"/><circle cx="284" cy="58" r="7"/></g>
           </svg></div>
           <p class="kind">React app</p>
           <h3>Birthday surprise</h3>
@@ -531,6 +626,40 @@
   </section>
 
   <!-- ============================ NEXT ============================ -->
+  <section class="history" id="history">
+    <div class="wrap">
+      <p class="label reveal">History</p>
+      <h2 class="reveal">Where I have <em class="grad">worked and studied</em></h2>
+      <div class="hist-grid">
+        <div class="reveal">
+          <h3>Experience</h3>
+          <ol class="tl">
+            <li>
+              <p class="when">June 2024 to present</p>
+              <h4>Software Developer</h4>
+              <p class="where">Insabhi Pvt. Ltd.</p>
+              <ul class="pts">
+                <li>Custom Odoo modules and business workflows across Odoo 12, 14, 16, 18 and 19</li>
+                <li>REST APIs, backend logic and PostgreSQL database work</li>
+                <li>20+ projects, which I deploy and support on production Linux servers</li>
+                <li>Client meetings for the projects I work on</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+        <div class="reveal">
+          <h3>Education</h3>
+          <ol class="tl">
+            <li><p class="when">Expected June 2028</p><h4>B.Tech, Computer Science and Engineering</h4><p class="where">Seacom Skills University</p></li>
+            <li><p class="when">2022 to 2025</p><h4>Diploma, Computer Science and Technology</h4><p class="where">Dr. B. C. Roy Polytechnic, score 77.5%</p></li>
+            <li><p class="when">2022</p><h4>Higher Secondary (Class 12)</h4><p class="where">Ukhra P.B.G.B. Balika Bidya Mandir, 84%</p></li>
+            <li><p class="when">2020</p><h4>Secondary (Class 10)</h4><p class="where">Ukhra P.B.G.B. Balika Bidya Mandir, 52%</p></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="next" id="next">
     <div class="wrap">
       <p class="label reveal">What's next</p>
@@ -555,14 +684,15 @@
   <!-- ============================ CONTACT ============================ -->
   <section class="contact" id="contact">
     <div class="wrap">
-      <p class="label reveal">Contact</p>
-      <h2 class="reveal">Let's build something <em class="grad">together</em></h2>
+      <p class="hand reveal" style="font-size:clamp(26px,2.6vw,36px);rotate:-2deg;transform-origin:0 50%">got a project?</p>
+      <h2 class="reveal">Let's build something <em class="grad">extraordinary.</em></h2>
       <p class="lede reveal">Have an Odoo, Python or full stack project? Email is the fastest way to reach me.</p>
       <a class="mail grad reveal" href="mailto:brishtigorai94@gmail.com">brishtigorai94@gmail.com</a>
       <!-- contact-links: add LinkedIn or other links here as <li><a class="btn ghost" href="...">Name</a></li> -->
       <ul class="contact-links reveal">
         <li><a class="btn solid" href="mailto:brishtigorai94@gmail.com">Write to me</a></li>
         <li><a class="btn ghost" href="https://github.com/BrishtiGorai11" rel="me">GitHub</a></li>
+        <li><a class="btn ghost" href="media/Brishti-Gorai-Resume.pdf" download>Resume (PDF)</a></li>
       </ul>
       <footer class="site-foot">
         <span>Brishti Gorai, India</span>
@@ -592,14 +722,88 @@
   const show = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); show.unobserve(e.target); } }),
     { rootMargin: '0px 0px -6% 0px' });
   document.querySelectorAll('.reveal').forEach(el => show.observe(el));
+
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* reading progress along the top edge */
+  const bar = document.getElementById('progress'); let queued = false;
+  const progress = () => { queued = false; const max = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`; };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(progress); } }, { passive: true });
+  addEventListener('resize', progress); progress();
+
+  /* the numbers count up the first time they are seen */
+  if (!REDUCED) {
+    const counted = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return; counted.unobserve(e.target);
+      const dd = e.target, m = dd.textContent.match(/^([\d.]+)(.*)$/); if (!m) return;
+      const end = +m[1], dec = (m[1].split('.')[1] || '').length, t0 = performance.now();
+      const step = now => { const p = Math.min(1, (now - t0) / 1400), k = 1 - (1 - p) ** 3; dd.textContent = (end * k).toFixed(dec) + m[2]; if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.nums dd').forEach(dd => counted.observe(dd));
+  }
+
+  /* cards tilt in 3D towards the pointer (mouse only) */
+  if (!REDUCED && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.proj, .do-grid > li, .nums > div, .portrait').forEach(el => {
+      el.classList.add('tilt');
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5, k = Math.min(1, 440 / r.width);
+        el.classList.add('live');
+        el.style.setProperty('--ry', (px * 12 * k).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-py * 10 * k).toFixed(2) + 'deg');
+        el.style.setProperty('--gx', ((px + 0.5) * 100).toFixed(1) + '%'); el.style.setProperty('--gy', ((py + 0.5) * 100).toFixed(1) + '%');
+      });
+      el.addEventListener('pointerleave', () => { el.classList.remove('live'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+    });
+  }
+
+  /* the skill globe */
+  const orb = document.getElementById('orb');
+  if (orb) {
+    const list = [['Python', 'python'], ['Odoo', 'odoo'], ['JavaScript', 'javascript'], ['SQL'], ['PostgreSQL', 'postgresql'], ['FastAPI', 'fastapi'], ['OWL'], ['React.js', 'react'],
+      ['Docker', 'docker'], ['REST APIs'], ['Linux', 'linux'], ['Next.js', 'nextjs'], ['XML'], ['Flutter', 'flutter'], ['Git', 'git'], ['pgvector'], ['Redis', 'redis'],
+      ['Dart', 'dart'], ['QWeb'], ['HTML5', 'html5'], ['systemd'], ['CSS3', 'css3'], ['Celery'], ['SSH']];
+    const pts = list.map(([label, icon], i) => {
+      const li = document.createElement('li');
+      if (icon) { const im = new Image(); im.src = `media/icons/${icon}.svg`; im.alt = ''; im.width = im.height = 36; im.draggable = false; li.append(im); } else li.className = 'chip';
+      if (icon !== 'odoo') li.append(label); orb.append(li);                                  // the Odoo logo already spells its name
+      const y = 1 - (i + 0.5) * 2 / list.length, r = Math.sqrt(1 - y * y), a = i * 2.399963;
+      return { el: li, x: Math.cos(a) * r, y, z: Math.sin(a) * r };
+    });
+    const REST_X = 0.05, REST_Y = 0.32;
+    let wx = REST_X, wy = REST_Y, aimX = REST_X, aimY = REST_Y, drag = null, raf = 0, last = 0;
+    const turn = (ax, ay) => { const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+      for (const p of pts) { const x = p.x * cy + p.z * sy, z0 = -p.x * sy + p.z * cy, y = p.y * cx - z0 * sx, z = p.y * sx + z0 * cx, n = Math.hypot(x, y, z) || 1; p.x = x / n; p.y = y / n; p.z = z / n; } };
+    const paint = () => { const R = orb.clientWidth * 0.41;
+      for (const p of pts) { const d = (p.z + 1) / 2;
+        p.el.style.transform = `translate(-50%, -50%) translate3d(${(p.x * R).toFixed(1)}px, ${(p.y * R).toFixed(1)}px, 0) scale(${(0.58 + 0.5 * d).toFixed(3)})`;
+        p.el.style.opacity = (0.12 + 0.88 * d ** 1.8).toFixed(3); p.el.style.zIndex = Math.round(d * 100); } };
+    const frame = now => { const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
+      if (!drag) { wx += (aimX - wx) * 0.05; wy += (aimY - wy) * 0.05; turn(wx * dt, wy * dt); }
+      paint(); raf = requestAnimationFrame(frame); };
+    orb.addEventListener('pointermove', e => {
+      const r = orb.getBoundingClientRect();
+      if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; turn(-dy * 0.007, dx * 0.007); wx = -dy * 0.4; wy = dx * 0.4; }
+      else if (e.pointerType === 'mouse') { aimY = ((e.clientX - r.left) / r.width - 0.5) * 2.2; aimX = -((e.clientY - r.top) / r.height - 0.5) * 2.2; }
+    });
+    orb.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; try { orb.setPointerCapture(e.pointerId); } catch (err) {} });
+    const release = () => { drag = null; };
+    orb.addEventListener('pointerup', release); orb.addEventListener('pointercancel', release);
+    orb.addEventListener('pointerleave', () => { aimX = REST_X; aimY = REST_Y; });
+    turn(0.35, 0.6); paint();
+    addEventListener('resize', paint);
+    if (!REDUCED) new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); last = 0; if (e.isIntersecting) raf = requestAnimationFrame(frame); }).observe(orb);
+  }
 })();
 </script>
 
 <script type="module">
 /* ---------- the hero stage ----------
    An anime-style VRM character, dressed up as a developer: glasses, a desk, a laptop she types on.
-   She breathes, blinks, her hair moves on spring bones, and her head, eyes and body turn and lean
-   towards the pointer (or your finger on a phone). The stage draws only while the hero is on
+   She waves hello when the page opens (and again when you click or tap the hero), then goes back to
+   typing. She breathes, blinks, her hair moves on spring bones, and her head, eyes and body turn and
+   lean towards the pointer (or your finger on a phone). The logos of her tools circle her on two
+   tilted rings, and the camera pulls back as you scroll away. The stage draws only while the hero is on
    screen and the tab is visible, and it releases its GPU resources when the page goes away. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -614,7 +818,7 @@ if (renderer) start(); else spinner.classList.add('done');
 function start() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 40);
+  const camera = new THREE.PerspectiveCamera(22, 1, 0.03, 40);
   const M = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
   const flat = (color, o = {}) => new THREE.MeshBasicMaterial({ color, ...o });
 
@@ -634,10 +838,48 @@ function start() {
   const laptop = new THREE.Group(); laptop.position.set(0, DESK_Y, 0.25); desk.add(laptop);
   const shell = new THREE.MeshStandardMaterial({ color: 0x2a222f, roughness: 0.35, metalness: 0.5 });
   laptop.add(M(new THREE.BoxGeometry(0.27, 0.01, 0.18), shell, 0, 0.005, 0));
+  // the deck: a backlit keyboard at the hinge end and a trackpad at her end, drawn once and laid on the base
+  const deckCv = document.createElement('canvas'); deckCv.width = 1024; deckCv.height = 680;
+  { const g = deckCv.getContext('2d'), box = (x, y, w, h, r, fill, stroke) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); } };
+    g.fillStyle = '#2a222f'; g.fillRect(0, 0, 1024, 680);
+    box(352, 34, 320, 196, 18, '#332a3a', 'rgba(247,182,207,.5)');                                  // trackpad (her end)
+    box(40, 268, 944, 384, 16, '#17121b');                                                           // keyboard well
+    const rows = [[1, 1, 1, 5.6, 1, 1, 1, 1], [1.9, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.9], [1.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.3], [1.2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.6], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]];
+    rows.forEach((row, r) => { const total = row.reduce((a, b) => a + b, 0), unit = (916 - (row.length - 1) * 8) / total; let x = 54;
+      for (const wd of row) { box(x, 282 + r * 72, wd * unit, 62, 9, '#3a2f42', 'rgba(247,182,207,.55)'); x += wd * unit + 8; } }); }
+  const deckTex = new THREE.CanvasTexture(deckCv); deckTex.colorSpace = THREE.SRGBColorSpace; deckTex.anisotropy = 8;
+  const deck = M(new THREE.PlaneGeometry(0.262, 0.172), new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.45, metalness: 0.3, emissive: 0xffffff, emissiveMap: deckTex, emissiveIntensity: 0.5 }), 0, 0.0106, 0);
+  deck.rotation.x = -Math.PI / 2; laptop.add(deck);
   const lid = new THREE.Group(); lid.position.set(0, 0.01, 0.09); lid.rotation.x = 0.3; laptop.add(lid);
   lid.add(M(new THREE.BoxGeometry(0.27, 0.172, 0.007), shell, 0, 0.086, 0));
   lid.add(M(new THREE.CircleGeometry(0.017, 24), flat(0xffc4dc), 0, 0.09, 0.004));
-  const scr = M(new THREE.PlaneGeometry(0.25, 0.152), flat(0xffd9e8), 0, 0.086, -0.004); scr.rotation.y = Math.PI; lid.add(scr);
+  // her screen: a dark editor with her own model on it. The scroll film ends inside this screen.
+  const scrCv = document.createElement('canvas'); scrCv.width = 1024; scrCv.height = 624;
+  const scrTex = new THREE.CanvasTexture(scrCv); scrTex.colorSpace = THREE.SRGBColorSpace; scrTex.anisotropy = 8;
+  const paintScreen = () => {
+    const g = scrCv.getContext('2d'), F = '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+    g.fillStyle = '#110f15'; g.fillRect(0, 0, 1024, 624);
+    g.fillStyle = '#1b1722'; g.fillRect(0, 0, 1024, 58);
+    ['#ee8fb3', '#cdbbff', '#fff3ea'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(34 + i * 30, 29, 8, 0, 7); g.fill(); });
+    g.font = `500 22px ${F}`; g.fillStyle = '#b5a9b3'; g.fillText('models/developer.py', 150, 37);
+    const rows = [
+      [['#7d727c', '# who is typing']],
+      [['#f7b6cf', 'class '], ['#cdbbff', 'Developer'], ['#f8eff3', '(models.Model):']],
+      [['#f8eff3', '    _name  = '], ['#9be7c0', '"brishti.gorai"']],
+      [['#f8eff3', '    role   = '], ['#9be7c0', '"Odoo & Full Stack"']],
+      [['#f8eff3', '    since  = '], ['#9be7c0', '"June 2024"']],
+      [['#f8eff3', '    builds = ['], ['#9be7c0', '"ERP"'], ['#f8eff3', ', '], ['#9be7c0', '"APIs"'], ['#f8eff3', ', '], ['#9be7c0', '"web apps"'], ['#f8eff3', ']']],
+      [],
+      [['#f7b6cf', '    def '], ['#cdbbff', 'introduce'], ['#f8eff3', '(self):']],
+      [['#f7b6cf', '        return '], ['#9be7c0', '"scroll on, come in"']],
+    ];
+    g.font = `500 31px ${F}`;
+    rows.forEach((row, r) => { let x = 44; for (const [color, text] of row) { g.fillStyle = color; g.fillText(text, x, 126 + r * 52); x += g.measureText(text).width; } });
+    scrTex.needsUpdate = true;
+  };
+  paintScreen();
+  if (document.fonts && document.fonts.load) document.fonts.load('500 31px "JetBrains Mono"').then(paintScreen).catch(() => {});
+  const scr = M(new THREE.PlaneGeometry(0.25, 0.152), flat(0xffffff, { map: scrTex }), 0, 0.086, -0.004); scr.rotation.y = Math.PI; lid.add(scr);
   const mug = new THREE.Group(); mug.position.set(0.27, DESK_Y, 0.33); desk.add(mug);
   mug.add(M(new THREE.CylinderGeometry(0.03, 0.026, 0.064, 24), new THREE.MeshStandardMaterial({ color: 0xf7a8c8, roughness: 0.4 }), 0, 0.032, 0));
   mug.add(M(new THREE.TorusGeometry(0.018, 0.005, 8, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0xf7a8c8, roughness: 0.4 }), 0.03, 0.033, 0).rotateZ(-Math.PI / 2));
@@ -663,38 +905,95 @@ function start() {
     return { ...l, base, pos, geo, mat };
   });
 
+  // ---- her stack in orbit: logo tiles on two tilted rings that pass over her head and behind her shoulders
+  const ICONS = ['python', 'odoo', 'javascript', 'postgresql', 'fastapi', 'react', 'docker', 'linux', 'nextjs', 'flutter', 'git', 'redis', 'dart', 'html5', 'css3'];
+  const TILE = 0.074, orbit = new THREE.Group(); scene.add(orbit);
+  const tileShape = (() => { const sh = new THREE.Shape(), h = TILE / 2, r = 0.018;
+    sh.moveTo(-h + r, -h); sh.lineTo(h - r, -h); sh.quadraticCurveTo(h, -h, h, -h + r); sh.lineTo(h, h - r); sh.quadraticCurveTo(h, h, h - r, h);
+    sh.lineTo(-h + r, h); sh.quadraticCurveTo(-h, h, -h, h - r); sh.lineTo(-h, -h + r); sh.quadraticCurveTo(-h, -h, -h + r, -h); return sh; })();
+  const slabGeo = new THREE.ExtrudeGeometry(tileShape, { depth: 0.012, bevelEnabled: false, curveSegments: 8 }); slabGeo.translate(0, 0, -0.006);
+  const faceGeo = new THREE.ShapeGeometry(tileShape, 8);
+  { const fp = faceGeo.attributes.position, uv = faceGeo.attributes.uv; for (let i = 0; i < fp.count; i++) uv.setXY(i, fp.getX(i) / TILE + 0.5, fp.getY(i) / TILE + 0.5); }
+  const slabMat = new THREE.MeshStandardMaterial({ color: 0xf2a3c4, roughness: 0.4, metalness: 0.15, emissive: 0x5a2038 });
+  const grab = (url, tries = 4) => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .catch(err => { if (tries <= 1) throw err; return new Promise(ok => setTimeout(ok, 700)).then(() => grab(url, tries - 1)); });   // a dropped request is asked for again
+  const tiles = ICONS.map((name, i) => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 192;
+    const g = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const paint = img => { const grd = g.createLinearGradient(0, 0, 192, 192); grd.addColorStop(0, '#2d2134'); grd.addColorStop(1, '#17111c'); g.fillStyle = grd; g.fillRect(0, 0, 192, 192);
+      if (img) g.drawImage(img, 36, 36, 120, 120); tex.needsUpdate = true; };
+    paint();
+    grab(`media/icons/${name}.svg`).then(svg => {                                  // give the logo a size, so every browser can draw it
+      const root = (svg.match(/<svg[^>]*>/) || [''])[0];
+      if (!/\swidth=/.test(root)) svg = svg.replace('<svg', '<svg width="128" height="128"');
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), img = new Image();
+      img.onload = () => { paint(img); URL.revokeObjectURL(url); }; img.src = url;
+    }).catch(() => {});
+    const tile = new THREE.Group(), face = flat(0xffffff, { map: tex });
+    const back = M(faceGeo, face, 0, 0, -0.0065); back.rotation.y = Math.PI;
+    tile.add(new THREE.Mesh(slabGeo, slabMat), M(faceGeo, face, 0, 0, 0.0065), back);
+    orbit.add(tile);
+    const ring = i % 2, inRing = Math.ceil((ICONS.length - ring) / 2);
+    return { tile, ring, a0: Math.floor(i / 2) / inRing * Math.PI * 2 + ring * 0.4 };
+  });
+  const RING_PTS = 96, rings = [0, 1].map(() => {
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(RING_PTS * 3), 3));
+    const line = new THREE.LineLoop(geo, new THREE.LineBasicMaterial({ color: 0xf7b6cf, transparent: true, opacity: 0.2, depthWrite: false })); line.frustumCulled = false; orbit.add(line);
+    return { geo, a: 1, b: 1, y: 1.3, k: 0, roll: 0, speed: 0.2 };
+  });
+  const ringAt = (R, th, out) => out.set(R.a * Math.cos(th), R.y + R.k * Math.sin(th) + R.roll * Math.cos(th), R.b * Math.sin(th));
+  function layRings() {
+    // two halos around her head, tipped towards the viewer: they pass over her hair in front and behind her neck at the back
+    Object.assign(rings[0], wide ? { a: 0.3, b: 0.34, y: 1.43, k: 0.19, roll: -0.05, speed: 0.3 } : { a: 0.26, b: 0.32, y: 1.43, k: 0.19, roll: -0.04, speed: 0.3 });
+    Object.assign(rings[1], wide ? { a: 0.35, b: 0.46, y: 1.39, k: 0.24, roll: 0.1, speed: -0.2 } : { a: 0.29, b: 0.42, y: 1.4, k: 0.23, roll: 0.07, speed: -0.2 });
+    const v = new THREE.Vector3();
+    for (const R of rings) { const pos = R.geo.attributes.position; for (let i = 0; i < RING_PTS; i++) { ringAt(R, i / RING_PTS * Math.PI * 2, v); pos.setXYZ(i, v.x, v.y, v.z); } pos.needsUpdate = true; }
+  }
+
   // ---- framing: right of centre on wide screens, upper half on phones
   let wide = true;
+  const trackEl = document.getElementById('hero-track');
   function size() {
     const w = hero.clientWidth, h = hero.clientHeight;
     renderer.setSize(w, h, false);
     wide = w > 900;
     camera.aspect = w / h;
     camera.userData.dist = wide ? Math.max(2.6, 4.1 / camera.aspect) : Math.max(2.8, 1.62 / camera.aspect);
-    if (wide) camera.setViewOffset(w, h, -w * 0.22, -h * 0.04, w, h); else camera.setViewOffset(w, h, 0, h * 0.21, w, h);
+    camera.userData.view = wide ? [w, h, -w * 0.22, -h * 0.04] : [w, h, 0, h * 0.21];                  // off-centre framing; the film slides it back to centre
+    camera.userData.span = trackEl ? trackEl.offsetHeight - innerHeight : 0; camera.userData.dirty = true;
     camera.updateProjectionMatrix();
+    layRings();
   }
   size();
   addEventListener('resize', () => { size(); if (REDUCED) draw(0, 0); });
 
   // ---- the character
   let vrm = null, bones = {};
+  const fingers = [];
   const lookTarget = new THREE.Object3D(); scene.add(lookTarget);
   const loader = new GLTFLoader();
   loader.register(parser => new VRMLoaderPlugin(parser));
-  loader.load('media/avatar.vrm', gltf => {
+  const loadAvatar = tries => loader.load('media/avatar.vrm', gltf => {
     vrm = gltf.userData.vrm;
     vrm.scene.traverse(o => { o.frustumCulled = false; });
     scene.add(vrm.scene);
     for (const n of ['hips', 'spine', 'chest', 'neck', 'head', 'leftShoulder', 'rightShoulder', 'leftUpperArm', 'rightUpperArm', 'leftLowerArm', 'rightLowerArm', 'leftHand', 'rightHand'])
       bones[n] = vrm.humanoid.getNormalizedBoneNode(n);
+    for (const side of ['left', 'right']) ['Index', 'Middle', 'Ring', 'Little'].forEach((f, i) => {
+      const joints = ['Proximal', 'Intermediate', 'Distal'].map(j => vrm.humanoid.getNormalizedBoneNode(side + f + j)).filter(Boolean);
+      if (joints.length) fingers.push({ joints, sign: side === 'left' ? -1 : 1, right: side === 'right', phase: i * 1.7 + (side === 'left' ? 0 : 0.9) });
+    });
     dressUp();
     addGlasses();
     vrm.lookAt.target = lookTarget;
     vrm.expressionManager.setValue('relaxed', 0.5);
     for (let i = 0; i < 40; i++) draw(i / 30, 1 / 30);                        // let hair and sleeves settle before she is shown
-    spinner.classList.add('done'); canvas.classList.add('on');
-  }, undefined, () => { draw(0, 0); spinner.classList.add('done'); canvas.classList.add('on'); });   // no model: glow, desk and bokeh still show
+    shown = true; spinner.classList.add('done'); canvas.classList.add('on');
+  }, undefined, () => {
+    if (!vrm && tries > 1) return setTimeout(() => loadAvatar(tries - 1), 900);                      // a dropped download is tried again
+    shown = true; draw(0, 0); spinner.classList.add('done'); canvas.classList.add('on');             // no model: glow, desk, orbit and bokeh still show
+  });
+  loadAvatar(3);
 
   // round glasses, built in front of her eyes and then parented to her head so they follow it
   // a pink hoodie over her T-shirt (tint, long sleeves, collar, drawstrings) and headphones
@@ -758,7 +1057,8 @@ function start() {
   // two-bone reach: bend an arm so its hand lands on a point (her keyboard)
   const _S = new THREE.Vector3(), _d = new THREE.Vector3(), _E = new THREE.Vector3(), _pole = new THREE.Vector3(), _rest = new THREE.Vector3(), _v = new THREE.Vector3();
   const _pq = new THREE.Quaternion(), _qU = new THREE.Quaternion(), _qL = new THREE.Quaternion();
-  function reach(side, sx, tx, ty, tz) {
+  const _Z = new THREE.Vector3(0, 0, 1), _n = new THREE.Vector3(), _c = new THREE.Vector3(), _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _qW = new THREE.Quaternion();
+  function reach(side, sx, tx, ty, tz, lift = 0, swing = 0) {
     const up = bones[side + 'UpperArm'], lo = bones[side + 'LowerArm'], ha = bones[side + 'Hand'];
     if (!up || !lo || !ha) return;
     up.parent.updateWorldMatrix(true, false);
@@ -768,13 +1068,18 @@ function start() {
     _d.set(tx, ty, tz).sub(_S);
     const dist = Math.min(_d.length(), (l1 + l2) * 0.985); _d.normalize();
     const a = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist), hgt = Math.sqrt(Math.max(0, l1 * l1 - a * a));
-    _pole.set(sx * 0.8, -0.55, -0.45); _pole.addScaledVector(_d, -_pole.dot(_d)).normalize();          // elbows out, down and back
+    _pole.set(sx * (0.8 - 0.5 * lift), -0.55 - 0.45 * lift, -0.45 + 0.3 * lift); _pole.addScaledVector(_d, -_pole.dot(_d)).normalize();   // elbows out, down and back; tucked in under a raised hand
     _E.copy(_S).addScaledVector(_d, a).addScaledVector(_pole, hgt);
     _rest.set(sx, 0, 0);
     _qU.setFromUnitVectors(_rest, _v.copy(_E).sub(_S).normalize());
     up.quaternion.copy(_pq).invert().multiply(_qU);
     _v.copy(_S).addScaledVector(_d, dist).sub(_E).normalize();
-    _qL.setFromUnitVectors(_rest, _v);
+    // the forearm is turned so the palm faces down over the keys; when waving it swings like a wiper and the palm turns to the viewer
+    if (lift > 0) _v.applyAxisAngle(_Z, swing * lift).normalize();
+    _n.set(0, lift - 1, lift).normalize(); _n.addScaledVector(_v, -_n.dot(_v)).normalize();
+    _m1.makeBasis(_v, _n, _c.crossVectors(_v, _n));
+    _m2.makeBasis(_rest, _n.set(0, -1, 0), _c.set(0, 0, -sx)).transpose();
+    _qL.setFromRotationMatrix(_m1.multiply(_m2));
     lo.quaternion.copy(_qU).invert().multiply(_qL);
   }
 
@@ -784,31 +1089,55 @@ function start() {
   addEventListener('pointermove', track, { passive: true });
   addEventListener('pointerdown', track, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { mx = my = 0; });
-  const cards = [...document.querySelectorAll('.code')];
+  const cards = [...document.querySelectorAll('.code')], heroMain = hero.querySelector('.hero-main');
+  let shown = false, born = -1, waveAt = -10, clock = 0, lastP = -1, film = 0;
+  const veil = document.getElementById('veil'), fades = [heroMain, hero.querySelector('.hero-foot'), hero.querySelector('.grade'), document.getElementById('cue'), ...cards];
+  // the film's camera marks: A is over her shoulder, E is right in front of her screen, C bends the path around her head; S is the screen's centre
+  const A = new THREE.Vector3(Math.sin(2.5) * 0.95, 1.62, Math.cos(2.5) * 0.95), C = new THREE.Vector3(0.34, 1.72, 0.1), E = new THREE.Vector3(0, 1.151, 0.129), S = new THREE.Vector3(0, 1.079, 0.362);
+  const _cam = new THREE.Vector3(), _look = new THREE.Vector3();
+  hero.addEventListener('pointerdown', e => { if (!e.target.closest('a') && clock - waveAt > 3 && film < 0.05) waveAt = clock; });   // click or tap: she waves again
+  const smooth = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const _tp = new THREE.Vector3();
 
   function draw(t, dt) {
+    clock = t;
+    if (shown && born < 0) { born = t; waveAt = t + 0.5; }
+    const intro = REDUCED ? 1 : born < 0 ? 0 : 1 - (1 - Math.min(1, (t - born) / 2.6)) ** 3;      // the opening move: camera glides in, the rings open out
+    // the scroll film: 0 at the top of the page, 1 when the pinned hero is about to let go. It only ever follows the scrollbar.
+    const span = camera.userData.span, P = film = (REDUCED || span < 80) ? 0 : Math.min(1, Math.max(0, scrollY / span));
+    const turn = smooth(0.1, 0.62, P), push = smooth(0.62, 0.95, P), calm = 1 - smooth(0.06, 0.3, P);
+    const wu = t - waveAt, wave = REDUCED ? 0 : smooth(0, 0.5, wu) * (1 - smooth(2.3, 2.9, wu));
     cx += (mx - cx) * 0.085; cy += (my - cy) * 0.085;                            // eased, so nothing snaps
+    const kx = cx * calm, ky = cy * calm;                                        // once the film starts she stops following the pointer and looks at her screen
     if (vrm) {
       const b = bones, breath = Math.sin(t * 1.5);
       // she turns and leans to the side the pointer is on
-      if (b.hips) b.hips.rotation.set(0, cx * 0.12, -cx * 0.05 + 0.006 * Math.sin(t * 0.6));
-      if (b.spine) b.spine.rotation.set(0.05 + 0.012 * breath, cx * 0.2, -cx * 0.1);
-      if (b.chest) b.chest.rotation.set(0.014 * breath, cx * 0.18, -cx * 0.07);
-      if (b.neck) b.neck.rotation.set(0.04 + cy * 0.2, cx * 0.42, -cx * 0.05);
-      if (b.head) b.head.rotation.set(0.05 + cy * 0.36 + 0.012 * Math.sin(t * 0.8), cx * 0.78 + 0.03 * Math.sin(t * 0.45), -cx * 0.1 + 0.02 * Math.sin(t * 0.55));
-      // typing: both hands reach the keyboard and tap in turn
-      const tapL = Math.max(0, Math.sin(t * 9)) ** 2, tapR = Math.max(0, Math.sin(t * 9 + Math.PI)) ** 2;
+      if (b.hips) b.hips.rotation.set(0, kx * 0.12, -kx * 0.05 + 0.006 * Math.sin(t * 0.6));
+      if (b.spine) b.spine.rotation.set(0.05 + 0.012 * breath, kx * 0.2, -kx * 0.1);
+      if (b.chest) b.chest.rotation.set(0.014 * breath, kx * 0.18, -kx * 0.07);
+      if (b.neck) b.neck.rotation.set(0.04 + ky * 0.2, kx * 0.42, -kx * 0.05);
+      if (b.head) b.head.rotation.set(0.05 + ky * 0.36 + 0.012 * Math.sin(t * 0.8) + 0.2 * (1 - calm), kx * 0.78 + 0.03 * Math.sin(t * 0.45), -kx * 0.1 + 0.02 * Math.sin(t * 0.55));
+      // typing: wrists rest just behind the keys, palms down, and the fingers curl and tap one after another
       if (b.leftShoulder) { b.leftShoulder.rotation.set(0, 0, 0); b.rightShoulder.rotation.set(0, 0, 0); }
-      reach('left', 1, 0.055 + 0.012 * Math.sin(t * 1.7), DESK_Y + 0.04 + 0.012 * tapL, 0.215);
-      reach('right', -1, -0.055 + 0.012 * Math.sin(t * 1.3 + 1), DESK_Y + 0.04 + 0.012 * tapR, 0.215);
-      if (b.leftHand) { b.leftHand.rotation.set(0, 0, -0.1 * tapL); b.rightHand.rotation.set(0, 0, 0.1 * tapR); }
-      lookTarget.position.set(cx * 3.2, 1.4 - cy * 2.0, camera.userData.dist);
-      const blink = (t % 4.3) < 0.14 || ((t + 1.9) % 7.1) < 0.12;
+      const WRIST_Y = DESK_Y + 0.047, WRIST_Z = 0.172, YAW = 0.42;
+      reach('left', 1, 0.09 + 0.008 * Math.sin(t * 1.7), WRIST_Y + 0.003 * Math.sin(t * 9), WRIST_Z + 0.006 * Math.sin(t * 1.1));
+      // her right hand leaves the keyboard to wave, then comes back
+      const rx = -0.09 + 0.008 * Math.sin(t * 1.3 + 1), ry = WRIST_Y + 0.003 * Math.sin(t * 9 + 2), rz = WRIST_Z + 0.006 * Math.sin(t * 0.9 + 2);
+      const swing = Math.sin(wu * 8.5);
+      reach('right', -1, rx + (-0.27 - rx) * wave, ry + (1.39 - ry) * wave, rz + (0.25 - rz) * wave, wave, 0.12 + 0.36 * swing);   // the hand comes up in front of her, towards the viewer
+      if (b.leftHand) { b.leftHand.rotation.set(0, YAW, 0); b.rightHand.rotation.set(0, -YAW * (1 - wave) + 0.22 * Math.sin(wu * 8.5 - 0.7) * wave, 0); }
+      for (const f of fingers) {
+        const open = f.right ? wave : 0, tap = Math.max(0, Math.sin(t * 10.5 + f.phase)) ** 3, curl = (0.2 + 0.34 * tap) * (1 - open);
+        f.joints.forEach((jt, k) => { jt.rotation.z = f.sign * curl * (k === 0 ? 1 : k === 1 ? 1.15 : 0.6); });
+      }
+      vrm.expressionManager.setValue('happy', 0.75 * wave); vrm.expressionManager.setValue('relaxed', 0.5 * (1 - wave));
+      lookTarget.position.set(kx * 3.2, 1.4 - ky * 2.0, camera.userData.dist).lerp(S, 1 - calm);
+      const blink = wave < 0.2 && ((t % 4.3) < 0.14 || ((t + 1.9) % 7.1) < 0.12);
       const cur = vrm.expressionManager.getValue('blink') || 0;
       vrm.expressionManager.setValue('blink', cur + ((blink ? 1 : 0) - cur) * 0.5);
       vrm.update(dt);
     }
-    scr.material.color.setHSL(0.93, 0.9, 0.88 + 0.03 * Math.sin(t * 2.3));
+    scr.material.color.setScalar(0.95 + 0.05 * Math.sin(t * 2.3));
     for (const l of layers) {
       for (let i = 0; i < l.count; i++) {
         const p = l.base[i * 4 + 3];
@@ -818,9 +1147,31 @@ function start() {
       }
       l.geo.attributes.position.needsUpdate = true;
     }
+    for (const o of tiles) {
+      const R = rings[o.ring], th = o.a0 + t * R.speed;
+      ringAt(R, th, _tp);
+      o.tile.position.set(_tp.x, _tp.y + 0.014 * Math.sin(t * 1.1 + o.a0 * 3), _tp.z);
+      o.tile.rotation.set(0.1 * Math.sin(t * 0.7 + o.a0), cx * 0.5 + 0.5 * Math.sin(t * 0.45 + o.a0 * 2), 0.06 * Math.sin(t * 0.6 + o.a0 * 5));
+    }
+    const halo = (0.4 + 0.6 * intro) * (1 - smooth(0.26, 0.46, P)); orbit.visible = halo > 0.01; orbit.scale.setScalar(halo); orbit.position.y = 1.45 * (1 - halo); orbit.rotation.y = (1 - intro) * -1.6;
     cards.forEach(c => { const d = +c.dataset.depth; c.style.transform = `translate3d(${(cx * d).toFixed(1)}px, ${(cy * d).toFixed(1)}px, 0)`; });
-    camera.position.set(cx * 0.16, 1.3 - cy * 0.06 + 0.005 * Math.sin(t * 0.3), camera.userData.dist + 0.015 * Math.sin(t * 0.21));
-    camera.lookAt(0, 1.24, 0);
+    if (P !== lastP || camera.userData.dirty) {                                                           // the words step aside, and at the very end the screen's own colour takes over
+      lastP = P; camera.userData.dirty = false;
+      camera.fov = 22 + 13 * smooth(0.74, 0.95, P);                                // widen at the end so the whole screen fills the window
+      const gone = smooth(0.03, 0.2, P), op = gone ? (1 - gone).toFixed(3) : '';
+      for (const el of fades) if (el) { el.style.opacity = op; el.style.visibility = gone >= 1 ? 'hidden' : ''; }
+      heroMain.style.transform = gone ? `translate3d(0, ${(-gone * 60).toFixed(1)}px, 0)` : '';
+      veil.style.opacity = smooth(0.93, 1, P).toFixed(3);
+      if (wide) hero.style.setProperty('--sx', (72 - 22 * turn).toFixed(1) + '%');
+      const [vw, vh, ox, oy] = camera.userData.view, k = 1 - turn;
+      camera.setViewOffset(vw, vh, ox * k, oy * k, vw, vh); camera.updateProjectionMatrix();
+    }
+    // front view, an orbit round her left side to over her shoulder, then past her and into the screen
+    const dist = camera.userData.dist + 0.015 * Math.sin(t * 0.21) + (1 - intro) * 0.9, th = turn * 2.5, r = dist + (0.95 - dist) * turn;
+    _cam.set(Math.sin(th) * r + kx * 0.16, 1.3 - ky * 0.06 + 0.005 * Math.sin(t * 0.3) + 0.32 * turn, Math.cos(th) * r);
+    if (push > 0) { const u = 1 - push; _cam.set(u * u * A.x + 2 * u * push * C.x + push * push * E.x, u * u * A.y + 2 * u * push * C.y + push * push * E.y, u * u * A.z + 2 * u * push * C.z + push * push * E.z); }
+    camera.position.copy(_cam);
+    camera.lookAt(_look.set(0, 1.24, 0).lerp(S, smooth(0.2, 0.6, P)));
     renderer.render(scene, camera);
   }
   function frame(now) { const t = now / 1000, dt = Math.min(0.05, prev ? t - prev : 0.016); prev = t; draw(t, dt); raf = requestAnimationFrame(frame); }
